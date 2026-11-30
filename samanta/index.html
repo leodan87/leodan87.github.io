@@ -75,6 +75,10 @@ h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(60px,17vw,8
 
 .again{margin-top:22px;background:none;border:0;color:var(--rose);font:15px Jost,sans-serif;cursor:pointer;min-height:44px;padding:0 12px;opacity:.8;text-decoration:underline;text-underline-offset:4px}
 .env:focus-visible,.again:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.swipe{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 18px 8px;border-radius:999px;background:rgba(42,10,22,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(242,184,198,.3);color:var(--blush);font:500 14px Jost,sans-serif;opacity:0;pointer-events:none;transition:opacity .5s}
+.swipe.on{opacity:1;pointer-events:auto;cursor:pointer}
+.swipe svg{width:22px;height:22px;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
 .foot{font-family:Jost,sans-serif;font-size:13px;color:rgba(242,184,198,.6);margin-top:auto;padding-top:28px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -127,6 +131,9 @@ h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(60px,17vw,8
 
   <p class="foot">hecho con cariño, solo para ti</p>
 </main>
+<button class="swipe" id="swipe" aria-label="Seguir leyendo">Desliza hacia abajo
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+</button>
 
 <script>
 {
@@ -158,16 +165,30 @@ function tryPlay(){
 }
 
 /* ---------- Abrir el sobre ---------- */
+/* La carta se va mostrando sola: cada frase aparece y la página baja suavemente hasta ella */
+const swipe=document.getElementById('swipe');
+let auto=true,timers=[];
+function stopAuto(){auto=false}
+['touchstart','wheel','keydown'].forEach(ev=>addEventListener(ev,stopAuto,{passive:true}));
+function follow(el){if(auto)el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}
 function revealLetter(){
+  timers.forEach(clearTimeout);timers=[];auto=true;
   paras.forEach(p=>p.classList.remove('in'));
-  paras.forEach((p,i)=>setTimeout(()=>p.classList.add('in'),reduce?0:1500+i*1400));
+  const t0=reduce?0:2600;
+  paras.forEach((p,i)=>timers.push(setTimeout(()=>{p.classList.add('in');follow(p)},t0+i*1700)));
+  timers.push(setTimeout(()=>follow(song),t0+paras.length*1700+800));
 }
+function nearEnd(){return innerHeight+scrollY>=document.documentElement.scrollHeight-120}
+function updSwipe(){swipe.classList.toggle('on',gift.classList.contains('show')&&!nearEnd())}
+addEventListener('scroll',updSwipe,{passive:true});addEventListener('resize',updSwipe);
+setInterval(updSwipe,800);
+swipe.addEventListener('click',()=>scrollBy({top:innerHeight*.7,behavior:reduce?'auto':'smooth'}));
 env.addEventListener('click',()=>{
   wantPlay=true; if(ready)tryPlay();
   env.classList.add('open');
   setTimeout(()=>{closed.style.display='none';gift.classList.add('show');revealLetter();burst()},reduce?0:900);
 });
-document.getElementById('again').addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth'});revealLetter();burst()});
+document.getElementById('again').addEventListener('click',()=>{auto=false;window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{revealLetter();burst()},900)});
 
 /* ---------- Pétalos ---------- */
 const cv=document.getElementById('petals'),c2=cv.getContext('2d');
