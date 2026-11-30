@@ -45,7 +45,7 @@ h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(60px,17vw,8
 /* El regalo está renderizado desde el inicio (para que el reproductor cargue), pero fuera de pantalla */
 #gift{position:absolute;left:-200vw;top:0;width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center}
 #gift.show{position:static}
-.polaroid{background:var(--paper);padding:12px 12px 54px;border-radius:4px;box-shadow:0 30px 70px rgba(0,0,0,.5);transform:rotate(-2.5deg);width:min(80vw,330px);position:relative;opacity:0;translate:0 30px;transition:opacity 1.2s ease,translate 1.2s ease}
+.polaroid{background:var(--paper);padding:12px 12px 54px;border-radius:4px;box-shadow:0 30px 70px rgba(0,0,0,.5);transform:rotate(-2.5deg);width:min(70vw,300px);position:relative;opacity:0;translate:0 30px;transition:opacity 1.2s ease,translate 1.2s ease}
 .polaroid img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 18%;border-radius:2px;opacity:0;transition:opacity 2.4s ease .5s}
 .polaroid figcaption{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-family:"Great Vibes",cursive;font-size:30px;color:#7a1f3d;line-height:1}
 .tape{position:absolute;top:-12px;left:50%;width:96px;height:26px;transform:translateX(-50%) rotate(3deg);background:rgba(233,194,122,.55)}
@@ -169,8 +169,12 @@ function tryPlay(){
 const swipe=document.getElementById('swipe');
 let auto=true,timers=[];
 function stopAuto(){auto=false}
-['touchstart','wheel','keydown'].forEach(ev=>addEventListener(ev,stopAuto,{passive:true}));
-function follow(el){if(auto)el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}
+/* solo se detiene si ella arrastra la pantalla de verdad (no con el toque que abre el sobre) */
+let ty=null;
+addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{if(ty!==null&&Math.abs(e.touches[0].clientY-ty)>30&&gift.classList.contains('show'))stopAuto()},{passive:true});
+addEventListener('wheel',()=>{if(gift.classList.contains('show'))stopAuto()},{passive:true});
+function follow(el){if(!auto)return;const r=el.getBoundingClientRect();const y=scrollY+r.top+r.height/2-innerHeight/2;window.scrollTo({top:Math.max(0,y),behavior:reduce?'auto':'smooth'})}
 function revealLetter(){
   timers.forEach(clearTimeout);timers=[];auto=true;
   paras.forEach(p=>p.classList.remove('in'));
