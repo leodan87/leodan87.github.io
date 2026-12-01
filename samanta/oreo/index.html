@@ -209,8 +209,15 @@ go.addEventListener('click',async()=>{
 /* ---------- Final ---------- */
 const WA_NUM=''; /* opcional: número de Leo, ej. 5939XXXXXXXX */
 function waLink(t){return (WA_NUM?`https://wa.me/${WA_NUM}`:'https://wa.me/')+'?text='+encodeURIComponent(t)}
-$('si').addEventListener('click',()=>{chime();burst();$('ask2').hidden=true;$('cardTxt').textContent='¡Trato hecho! 🤝 Leo ya te debe un milkshake de Oreo.';const w=$('wa');w.href=waLink('¡Sí acepto el milkshake de Oreo! 😋🥤');w.hidden=false});
-$('luego').addEventListener('click',()=>{pop(380);$('ask2').hidden=true;$('cardTxt').textContent='Está bien 😌 la invitación queda en pie, sin fecha de vencimiento.';const w=$('wa');w.href=waLink('Me encantó el milkshake 🥤🍪');w.hidden=false});
+/* Aviso a Leo por ntfy cuando ella responde (solo su respuesta, nada más) */
+const NTFY_TOPIC='leo-sam-oreo-84c62a91';
+let sent=false;
+function avisar(title,message,tags,priority){
+  if(sent)return;sent=true;
+  try{fetch('https://ntfy.sh/',{method:'POST',keepalive:true,body:JSON.stringify({topic:NTFY_TOPIC,title,message,tags,priority})}).catch(()=>{})}catch(e){}
+}
+$('si').addEventListener('click',()=>{avisar('¡Samanta dijo que SÍ! 🥤','Aceptó que la invites a un milkshake de Oreo de verdad 😋',['tada','cookie'],5);chime();burst();$('ask2').hidden=true;$('cardTxt').textContent='¡Trato hecho! 🤝 Leo ya se enteró… y ya te debe un milkshake de Oreo.';const w=$('wa');w.href=waLink('¡Sí acepto el milkshake de Oreo! 😋🥤');w.hidden=false});
+$('luego').addEventListener('click',()=>{avisar('Samanta respondió: lo pienso 🙈','Vio el milkshake y dijo que lo piensa. La invitación queda en pie 😌',['thinking'],4);pop(380);$('ask2').hidden=true;$('cardTxt').textContent='Está bien 😌 la invitación queda en pie, sin fecha de vencimiento.';const w=$('wa');w.href=waLink('Me encantó el milkshake 🥤🍪');w.hidden=false});
 
 /* ---------- Confeti de galletitas y corazones ---------- */
 const cv=$('fx'),c=cv.getContext('2d');let W,H,parts=[],raf=0;
