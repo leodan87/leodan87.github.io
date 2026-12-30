@@ -1,10 +1,17 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
+part 'projects.dart';
+
+const _discordUser = 'leo_garcia';
+// Discord solo enlaza perfiles por ID numérico, así que se copia el usuario.
+const _discordAction = 'discord:copy';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -16,7 +23,6 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   // Keys para las secciones
   final GlobalKey _inicioKey = GlobalKey();
-  final GlobalKey _sobreMiKey = GlobalKey();
   final GlobalKey _proyectosKey = GlobalKey();
   final GlobalKey _contactoKey = GlobalKey();
   final GlobalKey _skillsKey = GlobalKey();
@@ -38,7 +44,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _updateActiveSection() {
-    final keys = [_inicioKey, _sobreMiKey, _proyectosKey, _contactoKey];
+    final keys = [_inicioKey, _skillsKey, _proyectosKey, _contactoKey];
     final viewportTop = MediaQuery.of(context).size.width < 768 ? 120.0 : 160.0;
     int idx = 0;
     for (int i = 0; i < keys.length; i++) {
@@ -102,7 +108,7 @@ class _HomePageState extends State<HomePage> {
                             MediaQuery.of(context).size.width < 768 ? 30 : 60),
                     _FadeInUp(
                       delay: const Duration(milliseconds: 100),
-                      child: _buildHeroSection(context, key: _sobreMiKey),
+                      child: _buildHeroSection(context),
                     ),
                     SizedBox(
                         height:
@@ -302,8 +308,8 @@ class _HomePageState extends State<HomePage> {
                     () => _scrollToSection(_inicioKey),
                     isMobile: isMobile, isActive: _activeSection == 0),
                 SizedBox(width: isMobile ? 2 : 8),
-                _buildNavItem('Sobre mí', Icons.person_rounded,
-                    () => _scrollToSection(_sobreMiKey),
+                _buildNavItem('Tecnologías', Icons.layers_rounded,
+                    () => _scrollToSection(_skillsKey),
                     isMobile: isMobile, isActive: _activeSection == 1),
                 SizedBox(width: isMobile ? 2 : 8),
                 _buildNavItem('Proyectos', Icons.work_rounded,
@@ -332,13 +338,12 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildHeroSection(BuildContext context, {Key? key}) {
+  Widget _buildHeroSection(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 768;
     final isTablet = screenWidth >= 768 && screenWidth < 1024;
 
     return Container(
-      key: key,
       constraints: const BoxConstraints(maxWidth: 1200),
       padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 40),
       child: isMobile
@@ -533,30 +538,35 @@ class _HomePageState extends State<HomePage> {
                   iconPath: 'assets/icons/github.svg',
                   color: const Color(0xFF24292e),
                   url: 'https://github.com/leodan87',
+                  label: 'GitHub',
                 ),
                 const SizedBox(width: 10),
                 _buildSocialIconMobile(
                   iconPath: 'assets/icons/instagram.svg',
                   color: const Color(0xFFE4405F),
                   url: 'https://instagram.com/leo_dangg',
+                  label: 'Instagram',
                 ),
                 const SizedBox(width: 10),
                 _buildSocialIconMobile(
                   iconPath: 'assets/icons/twitter.svg',
                   color: const Color(0xFF14171A),
                   url: 'https://x.com/LeodanGarcia4',
+                  label: 'X',
                 ),
                 const SizedBox(width: 10),
                 _buildSocialIconMobile(
                   iconPath: 'assets/icons/discord.svg',
                   color: const Color(0xFF5865F2),
-                  url: 'https://discord.com/users/leo_garcia',
+                  url: _discordAction,
+                  label: 'Discord',
                 ),
                 const SizedBox(width: 10),
                 _buildSocialIconMobile(
                   iconPath: 'assets/icons/email.svg',
                   color: const Color(0xFF42A5F5),
                   url: 'mailto:leogarcia@leodan.dev',
+                  label: 'Email',
                 ),
               ],
             ),
@@ -570,8 +580,12 @@ class _HomePageState extends State<HomePage> {
     required String iconPath,
     required Color color,
     required String url,
+    required String label,
   }) {
-    return InkWell(
+    return Semantics(
+      label: label,
+      button: true,
+      child: InkWell(
       onTap: () => _launchURL(url),
       borderRadius: BorderRadius.circular(12),
       child: Container(
@@ -599,6 +613,7 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
         ),
+      ),
       ),
     );
   }
@@ -778,8 +793,8 @@ class _HomePageState extends State<HomePage> {
                   _buildSocialIcon(
                     iconPath: 'assets/icons/discord.svg',
                     color: const Color(0xFF5865F2),
-                    url: 'https://discord.com/users/leo_garcia',
-                    tooltip: 'Discord - leo_garcia',
+                    url: _discordAction,
+                    tooltip: 'Discord - $_discordUser (copiar)',
                   ),
                   const SizedBox(width: 12),
                   _buildSocialIcon(
@@ -803,8 +818,7 @@ class _HomePageState extends State<HomePage> {
 
     final stats = [
       _StatCard(
-        value: 6,
-        suffix: '+',
+        value: _projects.length,
         label: 'PROYECTOS',
         icon: Icons.rocket_launch_rounded,
         logoAsset: 'assets/icons/flutter.svg',
@@ -823,9 +837,9 @@ class _HomePageState extends State<HomePage> {
         onTap: () => _scrollToSection(_skillsKey),
       ),
       _StatCard(
-        value: 1,
-        suffix: '🏆',
-        label: 'HACKATHON',
+        value: 2,
+        suffix: '.º',
+        label: 'LUGAR EN HACKATHON',
         icon: Icons.emoji_events_rounded,
         logoEmoji: '🥈',
         color: const Color(0xFFFFD43B),
@@ -1056,147 +1070,53 @@ class _HomePageState extends State<HomePage> {
           ),
           SizedBox(height: isMobile ? 24 : 40),
 
-          // Featured: Vida (agente Hermes, full-width)
-          _HoverProjectCard(
-            title: 'Vida · Agente de IA',
-            description: isMobile
-                ? 'Asistente de IA personal en Android, escritorio, Telegram y WhatsApp. Desde el celular llama, pone alarmas, abre apps y más.'
-                : 'Asistente de IA personal construido sobre el agente Hermes. Conversa por app Android, app de escritorio (Windows y Linux), Telegram y WhatsApp, con voz y memoria de documentos. Desde el celular ejecuta 16 acciones reales: llamadas, SMS, linterna, alarmas, calendario, abrir apps y YouTube. Backend propio en Python con más de 40 herramientas MCP, desplegado en un VPS.',
-            tech: isMobile
-                ? const ['Flutter', 'Python', 'Agente IA', 'Telegram']
-                : const [
-                    'Flutter',
-                    'Python',
-                    'Agente IA',
-                    'Gemini',
-                    'Telegram',
-                    'WhatsApp',
-                    'Contabo VPS'
-                  ],
-            color: const Color(0xFF00D2B8),
-            featured: true,
-            isMobile: isMobile,
-            icon: Icons.smart_toy_rounded,
-            logoAsset: 'assets/img/logo_vida.jpg',
-            statusLabel: isMobile ? 'Activo' : 'Activo · Multiplataforma',
-            statusIcon: '🟢',
-            statusColor: const Color(0xFF10B981),
-          ),
-          SizedBox(height: isMobile ? 16 : 24),
+          // Destacados, a todo el ancho
+          for (final p in _projects.where((p) => p.featured)) ...[
+            _buildProjectCard(p, isMobile: isMobile),
+            SizedBox(height: isMobile ? 16 : 24),
+          ],
 
-          // Featured: AlertaEstudiantil (full-width, premiado)
-          _HoverProjectCard(
-            title: 'AlertaEstudiantil',
-            description: isMobile
-                ? 'Detecta estudiantes en riesgo académico y envía alertas automáticas con recomendaciones generadas por IA.'
-                : 'Sistema que detecta estudiantes en riesgo académico y envía alertas automáticas con recomendaciones personalizadas generadas por IA. Desarrollado en 36h durante el Hackathon UTEG.',
-            tech: isMobile
-                ? const ['Flutter', 'n8n', 'AI', 'Cloud Run']
-                : const ['Flutter', 'n8n', 'Cloud Run', 'AI', 'Dart'],
-            color: const Color(0xFF42A5F5),
-            featured: true,
-            isMobile: isMobile,
-            icon: Icons.school_rounded,
-            logoAsset: 'assets/img/uteg-logo.png',
-            logoBgColor: Colors.white,
-            statusLabel: '2do lugar · Hackathon UTEG',
-            statusIcon: '🏆',
-            statusColor: const Color(0xFFFFD43B),
-          ),
-          SizedBox(height: isMobile ? 16 : 24),
-
-          // Grid secundario: 4 proyectos (2 cols desktop, 1 col mobile)
+          // El resto: 2 columnas en escritorio, 1 en móvil
           LayoutBuilder(
             builder: (context, constraints) {
               final cols = isMobile ? 1 : 2;
               final spacing = isMobile ? 14.0 : 20.0;
-              final w =
-                  (constraints.maxWidth - spacing * (cols - 1)) / cols;
-              final cards = <Widget>[
-                _HoverProjectCard(
-                  title: 'Bot Oro · XAU/USD',
-                  description: isMobile
-                      ? 'Trading de oro con IA: señales por Telegram, panel web en vivo y conexión a MetaTrader 5.'
-                      : 'Sistema de trading de oro (XAU/USD) con IA para scalping en 15 minutos: detecta setups, valida las entradas con modelos de Claude y avisa por Telegram. Incluye un panel web con gráfico en vivo y ~90 módulos de indicadores, conectado a MetaTrader 5 mediante un puente propio en un VPS Windows. Cada idea se mide con backtests antes de adoptarse.',
-                  tech: isMobile
-                      ? const ['Python', 'IA', 'MetaTrader 5', 'Telegram']
-                      : const [
-                          'Python',
-                          'JavaScript',
-                          'IA',
-                          'MetaTrader 5',
-                          'Deriv',
-                          'Telegram',
-                          'Vultr VPS'
-                        ],
-                  color: const Color(0xFFF5B301),
-                  isMobile: isMobile,
-                  icon: Icons.trending_up_rounded,
-                  logoAsset: 'assets/img/logo_bot_oro.png',
-                  statusLabel: 'Activo',
-                  statusIcon: '🟢',
-                  statusColor: const Color(0xFF10B981),
-                ),
-                _HoverProjectCard(
-                  title: 'Penthum',
-                  description: isMobile
-                      ? 'Mensajería anónima con mensajes efímeros y cifrado E2E.'
-                      : 'App de mensajería anónima con mensajes efímeros, cifrado E2E (AES-256), protección contra capturas y salas temporales con QR.',
-                  tech: isMobile
-                      ? const ['Flutter', 'Firebase', 'Riverpod']
-                      : const [
-                          'Flutter',
-                          'Firebase',
-                          'Riverpod',
-                          'SQLCipher',
-                          'FCM'
-                        ],
-                  color: const Color(0xFF7C5CFF),
-                  isMobile: isMobile,
-                  icon: Icons.shield_moon_rounded,
-                  logoAsset: 'assets/img/logo_penthum.png',
-                  statusLabel: 'En desarrollo',
-                  statusIcon: '🚧',
-                  statusColor: const Color(0xFFF59E0B),
-                ),
-                _HoverProjectCard(
-                  title: 'LockPass',
-                  description: isMobile
-                      ? 'Gestor de contraseñas seguro y ordenado.'
-                      : 'App para guardar cuentas y contraseñas de forma segura, enfocada en simplicidad y orden.',
-                  tech: const ['Flutter', 'Dart'],
-                  color: const Color(0xFFF97316),
-                  isMobile: isMobile,
-                  icon: Icons.lock_rounded,
-                  logoAsset: 'assets/img/logo_lockpas.png',
-                  statusLabel: 'Activo',
-                  statusIcon: '🟢',
-                  statusColor: const Color(0xFF10B981),
-                ),
-                _HoverProjectCard(
-                  title: 'JaraSecurity',
-                  description: isMobile
-                      ? 'Seguridad privada: reportes, control y supervisión.'
-                      : 'App para empresa de seguridad privada con sistema de reportes, control y módulos de supervisión.',
-                  tech: const ['Flutter', 'Dart'],
-                  color: const Color(0xFFC9A961),
-                  isMobile: isMobile,
-                  icon: Icons.security_rounded,
-                  logoAsset: 'assets/img/logo_jara.png',
-                  statusLabel: 'Producción',
-                  statusIcon: '🟢',
-                  statusColor: const Color(0xFF10B981),
-                ),
-              ];
+              final w = (constraints.maxWidth - spacing * (cols - 1)) / cols;
               return Wrap(
                 spacing: spacing,
                 runSpacing: spacing,
-                children:
-                    cards.map((c) => SizedBox(width: w, child: c)).toList(),
+                children: [
+                  for (final p in _projects.where((p) => !p.featured))
+                    SizedBox(
+                      width: w,
+                      child: _buildProjectCard(p, isMobile: isMobile),
+                    ),
+                ],
               );
             },
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildProjectCard(_Project p, {required bool isMobile}) {
+    return _HoverProjectCard(
+      title: p.title,
+      description: isMobile ? p.short : p.description,
+      tech: isMobile ? p.tech.take(4).toList() : p.tech,
+      color: p.color,
+      featured: p.featured,
+      isMobile: isMobile,
+      icon: p.icon,
+      logoAsset: p.logoAsset,
+      logoBgColor: p.logoBgColor,
+      statusLabel: p.statusLabel,
+      statusIcon: p.statusIcon,
+      statusColor: p.statusColor,
+      onTap: () => showDialog<void>(
+        context: context,
+        builder: (_) => _ProjectDialog(project: p),
       ),
     );
   }
@@ -1229,26 +1149,18 @@ class _HomePageState extends State<HomePage> {
                   children: [
                     _buildContactCardMobile(
                       icon: Icons.email,
-                      title: 'Email Principal',
+                      title: 'Email',
                       subtitle: 'leogarcia@leodan.dev',
                       color: const Color(0xFF42A5F5),
                       url: 'mailto:leogarcia@leodan.dev',
                     ),
                     const SizedBox(height: 12),
                     _buildContactCardMobile(
-                      icon: Icons.support_agent,
-                      title: 'Soporte',
-                      subtitle: 'support@leodan.dev',
+                      icon: Icons.code_rounded,
+                      title: 'GitHub',
+                      subtitle: 'github.com/leodan87',
                       color: const Color(0xFF7C5CFF),
-                      url: 'mailto:support@leodan.dev',
-                    ),
-                    const SizedBox(height: 12),
-                    _buildContactCardMobile(
-                      icon: Icons.person,
-                      title: 'Personal',
-                      subtitle: 'leogarcia.lsgg@gmail.com',
-                      color: const Color(0xFF00D2B8),
-                      url: 'mailto:leogarcia.lsgg@gmail.com',
+                      url: 'https://github.com/leodan87',
                     ),
                   ],
                 )
@@ -1258,24 +1170,17 @@ class _HomePageState extends State<HomePage> {
                   children: [
                     _buildContactCard(
                       icon: Icons.email,
-                      title: 'Email Principal',
+                      title: 'Email',
                       subtitle: 'leogarcia@leodan.dev',
                       color: const Color(0xFF42A5F5),
                       url: 'mailto:leogarcia@leodan.dev',
                     ),
                     _buildContactCard(
-                      icon: Icons.support_agent,
-                      title: 'Soporte',
-                      subtitle: 'support@leodan.dev',
+                      icon: Icons.code_rounded,
+                      title: 'GitHub',
+                      subtitle: 'github.com/leodan87',
                       color: const Color(0xFF7C5CFF),
-                      url: 'mailto:support@leodan.dev',
-                    ),
-                    _buildContactCard(
-                      icon: Icons.person,
-                      title: 'Personal',
-                      subtitle: 'leogarcia.lsgg@gmail.com',
-                      color: const Color(0xFF00D2B8),
-                      url: 'mailto:leogarcia.lsgg@gmail.com',
+                      url: 'https://github.com/leodan87',
                     ),
                   ],
                 ),
@@ -1415,6 +1320,14 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _launchURL(String url) async {
+    if (url == _discordAction) {
+      final messenger = ScaffoldMessenger.of(context);
+      await Clipboard.setData(const ClipboardData(text: _discordUser));
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Usuario de Discord copiado: $_discordUser')),
+      );
+      return;
+    }
     final uri = Uri.parse(url);
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);
@@ -1447,7 +1360,9 @@ class _HoverSocialIconState extends State<_HoverSocialIcon> {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
+    return Tooltip(
+      message: widget.tooltip,
+      child: MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _isHovering = true),
       onExit: (_) => setState(() => _isHovering = false),
@@ -1484,6 +1399,7 @@ class _HoverSocialIconState extends State<_HoverSocialIcon> {
             ),
           ),
         ),
+      ),
       ),
     );
   }
@@ -1911,12 +1827,14 @@ class _HoverProjectCard extends StatefulWidget {
   final String? statusLabel;
   final String? statusIcon;
   final Color? statusColor;
+  final VoidCallback onTap;
 
   const _HoverProjectCard({
     required this.title,
     required this.description,
     required this.tech,
     required this.color,
+    required this.onTap,
     this.featured = false,
     this.isMobile = false,
     this.icon,
@@ -1971,7 +1889,10 @@ class _HoverProjectCardState extends State<_HoverProjectCard> {
         _localPos = Offset.zero;
       }),
       onHover: _onHoverMove,
-      child: LayoutBuilder(
+      child: InkWell(
+        onTap: widget.onTap,
+        borderRadius: BorderRadius.circular(isMobile ? 16 : 18),
+        child: LayoutBuilder(
         builder: (context, c) {
           _size = Size(c.maxWidth, c.maxHeight);
           return AnimatedContainer(
@@ -2101,10 +2022,20 @@ class _HoverProjectCardState extends State<_HoverProjectCard> {
                           ))
                       .toList(),
                 ),
+                SizedBox(height: isMobile ? 14 : 18),
+                Text(
+                  'Ver detalle →',
+                  style: TextStyle(
+                    fontSize: isMobile ? 13 : 14,
+                    fontWeight: FontWeight.w700,
+                    color: widget.color,
+                  ),
+                ),
               ],
             ),
           );
         },
+        ),
       ),
     );
   }
