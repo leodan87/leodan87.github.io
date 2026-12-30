@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'pages/home_page.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Expone los textos y botones a lectores de pantalla.
+  SemanticsBinding.instance.ensureSemantics();
   runApp(const LeodanPortfolio());
 }
 

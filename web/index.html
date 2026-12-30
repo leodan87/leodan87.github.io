@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
@@ -10,9 +10,36 @@
   <meta name="apple-mobile-web-app-title" content="Leodan García">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="icon" type="image/png" href="favicon.png"/>
-  <title>Leodan García — Frontend Developer</title>
+  <title>Leodan García — Desarrollador Flutter</title>
+  <link rel="canonical" href="https://www.leodan.dev/">
+  <meta name="theme-color" content="#0a0f1a">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.leodan.dev/">
+  <meta property="og:locale" content="es_EC">
+  <meta property="og:title" content="Leodan García — Desarrollador Flutter">
+  <meta property="og:description" content="Apps móviles, agentes de IA y automatización. Mira mis proyectos.">
+  <meta property="og:image" content="https://www.leodan.dev/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Leodan García",
+    "url": "https://www.leodan.dev/",
+    "image": "https://www.leodan.dev/og-image.jpg",
+    "jobTitle": "Desarrollador Flutter",
+    "email": "mailto:leogarcia@leodan.dev",
+    "sameAs": [
+      "https://github.com/leodan87",
+      "https://x.com/LeodanGarcia4",
+      "https://instagram.com/leo_dangg"
+    ]
+  }
+  </script>
   <link rel="manifest" href="manifest.json">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
     body {
       margin: 0;
@@ -23,8 +50,13 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 100vh;
+      min-height: 100vh;
       flex-direction: column;
+      box-sizing: border-box;
+      padding: 24px;
+      text-align: center;
+      color: #cbd5e1;
+      line-height: 1.6;
     }
     .spinner {
       width: 50px;
@@ -34,6 +66,9 @@
       border-radius: 50%;
       animation: spin 1s linear infinite;
     }
+    .loading h1 { margin: 24px 0 4px; color: #fff; font-size: 32px; line-height: 1.2; }
+    .loading p { margin: 4px 0; max-width: 560px; }
+    .loading a { color: #42A5F5; }
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
@@ -46,10 +81,20 @@
   </style>
 </head>
 <body>
-  <div class="loading">
+  <!-- Se ve mientras carga la app; también es lo que leen los buscadores. -->
+  <main class="loading" id="loading">
     <div class="spinner"></div>
+    <h1>Leodan García</h1>
+    <p>Desarrollador de apps móviles con Flutter, agentes de IA y automatización. Ecuador.</p>
+    <p>Proyectos: Vida, AlertaEstudiantil, Bot Oro, Round 2, FluentFight, LockPass, JaraSecurity, FinanzIA y Penthum.</p>
+    <p><a href="mailto:leogarcia@leodan.dev">leogarcia@leodan.dev</a> · <a href="https://github.com/leodan87">GitHub</a></p>
     <div class="loading-text">Cargando portafolio...</div>
-  </div>
+  </main>
+  <script>
+    addEventListener('flutter-first-frame', function () {
+      document.getElementById('loading').remove();
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
