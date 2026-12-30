@@ -4,6 +4,10 @@ part of 'home_page.dart';
 class _Project {
   final String title;
 
+  /// Si usa modelos de IA; alimenta el contador de la portada.
+  bool get usesAi => tech.any(
+      const {'IA', 'Agente IA', 'Gemini', 'OpenAI'}.contains);
+
   /// Texto corto, para la tarjeta en móvil.
   final String short;
 
@@ -13,7 +17,7 @@ class _Project {
   final List<String> tech;
   final Color color;
   final IconData icon;
-  final String logoAsset;
+  final String? logoAsset;
   final Color? logoBgColor;
   final String? statusLabel;
   final String? statusIcon;
@@ -28,7 +32,7 @@ class _Project {
     required this.tech,
     required this.color,
     required this.icon,
-    required this.logoAsset,
+    this.logoAsset,
     this.logoBgColor,
     this.statusLabel,
     this.statusIcon,
@@ -68,16 +72,14 @@ const _projects = <_Project>[
     description:
         'Sistema que detecta estudiantes en riesgo académico y envía alertas automáticas con recomendaciones personalizadas generadas por IA.',
     highlights: [
-      '2.º lugar en el Hackathon UTEG.',
+      '2.º lugar en un hackathon.',
       'Desarrollado en 36 horas.',
       'Automatización con n8n y despliegue en Cloud Run.',
     ],
     tech: ['Flutter', 'n8n', 'IA', 'Cloud Run', 'Dart'],
     color: Color(0xFF42A5F5),
     icon: Icons.school_rounded,
-    logoAsset: 'assets/img/uteg-logo.png',
-    logoBgColor: Colors.white,
-    statusLabel: '2.º lugar · Hackathon UTEG',
+    statusLabel: '2.º lugar · Hackathon',
     statusIcon: '🥈',
     statusColor: Color(0xFFFFD43B),
     featured: true,
@@ -246,13 +248,16 @@ class _ProjectDialog extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  _ProjectLogoBox(
-                    asset: p.logoAsset,
-                    size: isMobile ? 48 : 60,
-                    color: p.color,
-                    fallbackIcon: p.icon,
-                    backgroundColor: p.logoBgColor,
-                  ),
+                  if (p.logoAsset != null)
+                    _ProjectLogoBox(
+                      asset: p.logoAsset!,
+                      size: isMobile ? 48 : 60,
+                      color: p.color,
+                      fallbackIcon: p.icon,
+                      backgroundColor: p.logoBgColor,
+                    )
+                  else
+                    Icon(p.icon, size: isMobile ? 44 : 52, color: p.color),
                   const Spacer(),
                   IconButton(
                     tooltip: 'Cerrar',

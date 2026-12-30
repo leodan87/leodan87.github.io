@@ -483,7 +483,7 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
                 'Desarrollador de apps móviles con Flutter. '
-                'Creo agentes de IA y automatizaciones. En mi último semestre, desarrollando mi tesis.',
+                'Creo agentes de IA, bots y automatizaciones.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: isVerySmall ? 13 : 14,
@@ -499,7 +499,7 @@ class _HomePageState extends State<HomePage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _buildBadge('UTEG · 8vo · Tesis', isMobile: true),
+                _buildBadge('Flutter · IA', isMobile: true),
                 const SizedBox(width: 8),
                 _buildBadge('Ecuador 🇪🇨', isMobile: true),
               ],
@@ -722,8 +722,7 @@ class _HomePageState extends State<HomePage> {
               Text(
                 'Soy desarrollador de aplicaciones móviles especializado en frontend. '
                 'Trabajo con Dart y Flutter, y uso Python, n8n, Git y Linux para automatizar. '
-                'Construyo agentes de IA y bots de trading, como Vida, mi agente personal que actúa en mi celular. '
-                'Actualmente cursando el último semestre y desarrollando mi tesis.',
+                'Construyo agentes de IA y bots de trading, como Vida, mi agente personal que actúa en mi celular.',
                 style: TextStyle(
                   fontSize: isTablet ? 15 : 17,
                   color: Colors.white.withValues(alpha: 0.7),
@@ -738,8 +737,8 @@ class _HomePageState extends State<HomePage> {
                 spacing: 12,
                 runSpacing: 12,
                 children: [
-                  _buildBadge('UTEG · 8vo semestre · Ingeniería de Software'),
-                  _buildBadge('Tesis en curso 🎓'),
+                  _buildBadge('Apps móviles con Flutter'),
+                  _buildBadge('Agentes de IA'),
                   _buildBadge('Ecuador 🇪🇨'),
                 ],
               ),
@@ -847,14 +846,12 @@ class _HomePageState extends State<HomePage> {
         onTap: () => _scrollToSection(_proyectosKey),
       ),
       _StatCard(
-        value: 8,
-        suffix: 'º sem',
-        label: 'INGENIERÍA SOFTWARE',
-        icon: Icons.school_rounded,
-        logoAsset: 'assets/img/uteg-logo.png',
-        logoBgColor: Colors.white,
+        value: _projects.where((p) => p.usesAi).length,
+        label: 'PROYECTOS CON IA',
+        icon: Icons.auto_awesome_rounded,
         color: const Color(0xFF7C5CFF),
         isMobile: isMobile,
+        onTap: () => _scrollToSection(_proyectosKey),
       ),
     ];
 
