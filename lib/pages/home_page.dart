@@ -55,6 +55,13 @@ class _HomePageState extends State<HomePage> {
       final y = box.localToGlobal(Offset.zero).dy;
       if (y <= viewportTop) idx = i;
     }
+    // Contacto es más corta que la pantalla y nunca llega arriba: al final del
+    // scroll se marca igual.
+    final position = _scrollController.position;
+    if (position.maxScrollExtent > 0 &&
+        position.pixels >= position.maxScrollExtent - 24) {
+      idx = keys.length - 1;
+    }
     if (idx != _activeSection) {
       setState(() => _activeSection = idx);
     }
